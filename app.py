@@ -61,6 +61,21 @@ st.markdown(
         color: #AA0000;
         font-style: italic;
     }
+
+    /* Hide native Streamlit sidebar chevron — we use our own toggle */
+    [data-testid="collapsedControl"] { display: none !important; }
+
+    /* Sidebar toggle button */
+    button[data-testid="baseButton-secondary"][kind="secondary"].sidebar-toggle,
+    div[data-testid="stButton"] > button.sidebar-toggle {
+        background: transparent;
+        border: 1px solid #2E75B6;
+        border-radius: 6px;
+        color: #2E75B6;
+        font-size: 1.1rem;
+        padding: 2px 10px;
+        line-height: 1.4;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -100,9 +115,18 @@ def _init_session() -> None:
         st.session_state["total_queries"] = 0
     if "total_latency_ms" not in st.session_state:
         st.session_state["total_latency_ms"] = 0.0
+    if "sidebar_visible" not in st.session_state:
+        st.session_state["sidebar_visible"] = True
 
 
 _init_session()
+
+# Inject dynamic CSS to show/hide the sidebar panel
+if not st.session_state["sidebar_visible"]:
+    st.markdown(
+        "<style>section[data-testid='stSidebar']{display:none;}</style>",
+        unsafe_allow_html=True,
+    )
 
 dm = st.session_state["domain_manager"]
 conversation = st.session_state["conversation"]
@@ -203,7 +227,13 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # Main chat area
 # ---------------------------------------------------------------------------
-st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
+_toggle_col, _title_col = st.columns([1, 18])
+with _toggle_col:
+    if st.button("☰", key="toggle_sidebar", help="Apri/chiudi pannello"):
+        st.session_state["sidebar_visible"] = not st.session_state["sidebar_visible"]
+        st.rerun()
+with _title_col:
+    st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
 st.caption(
     "Fai domande sui documenti caricati. Le risposte sono sempre citate con le fonti."
 )
