@@ -1,0 +1,1 @@
+"""ATANOR — RAG knowledge chatbot."""

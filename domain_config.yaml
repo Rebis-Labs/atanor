@@ -1,0 +1,104 @@
+domains:
+  criminal_law:
+    domain_id: criminal_law
+    display_name: "Diritto Penale"
+    collection_prefix: "atanor_criminal_law"
+    system_prompt_override: |
+      You specialize in Italian criminal law, the Codice Penale (R.D. 1398/1930),
+      the Codice di Procedura Penale (D.Lgs. 447/1988), special criminal statutes,
+      and Constitutional Court jurisprudence on criminal matters. Cite specific
+      articles and case references precisely using the format [Source: filename, p.X].
+      When quoting article numbers, always include the full reference
+      (e.g., "art. 575 c.p.", "art. 192 c.p.p.").
+    chunking_params:
+      chunk_size: 800
+      chunk_overlap: 200
+    eval_dataset: "eval/data/gold_criminal_law.jsonl"
+    sources:
+      - name: "Codice Penale"
+        type: manual_upload
+      - name: "Codice di Procedura Penale"
+        type: manual_upload
+
+  civil_appellate:
+    domain_id: civil_appellate
+    display_name: "Diritto Civile — Secondo Grado"
+    collection_prefix: "atanor_civil_appellate"
+    system_prompt_override: |
+      You specialize in Italian second-instance civil procedure, appeal law
+      (appello and ricorso per cassazione), the Codice di Procedura Civile,
+      and Court of Cassation jurisprudence. Cite specific articles and ruling
+      references precisely using the format [Source: filename, p.X].
+      When quoting article numbers, always include the full reference
+      (e.g., "art. 342 c.p.c.", "Cass. civ., sez. I, n. XXXX/YYYY").
+    chunking_params:
+      chunk_size: 800
+      chunk_overlap: 200
+    eval_dataset: "eval/data/gold_civil_appellate.jsonl"
+    sources:
+      - name: "Codice di Procedura Civile"
+        type: manual_upload
+      - name: "Codice Civile"
+        type: manual_upload
+
+  admin_tax_law:
+    domain_id: admin_tax_law
+    display_name: "Diritto Amministrativo e Tributario"
+    collection_prefix: "atanor_admin_tax_law"
+    system_prompt_override: |
+      You specialize in Italian administrative law, tax law, the Codice del
+      Processo Amministrativo (D.Lgs. 104/2010), D.P.R. 600/1973, D.P.R. 633/1972
+      (IVA), and Corte dei Conti jurisprudence. Cite specific articles and ruling
+      references precisely using the format [Source: filename, p.X].
+      When quoting article numbers, always include the full reference
+      (e.g., "art. 21 D.Lgs. 104/2010", "art. 19 D.P.R. 600/1973").
+    chunking_params:
+      chunk_size: 800
+      chunk_overlap: 200
+    eval_dataset: "eval/data/gold_admin_tax_law.jsonl"
+    sources:
+      - name: "Codice del Processo Amministrativo"
+        type: manual_upload
+      - name: "D.P.R. 600/1973"
+        type: manual_upload
+      - name: "D.P.R. 633/1972"
+        type: manual_upload
+
+  building_regulations:
+    domain_id: building_regulations
+    display_name: "Normativa Edilizia e Urbanistica"
+    collection_prefix: "atanor_building_reg"
+    system_prompt_override: |
+      You specialize in Italian building regulations, D.P.R. 380/2001 (Testo Unico
+      Edilizia), Norme Tecniche per le Costruzioni (NTC), and municipal urban planning
+      rules. Cite specific articles and decree numbers precisely.
+    chunking_params:
+      chunk_size: 1000
+      chunk_overlap: 250
+    eval_dataset: "eval/data/gold_building_reg.jsonl"
+    sources:
+      - name: "D.P.R. 380/2001"
+        type: manual_upload
+      - name: "NTC 2018"
+        type: manual_upload
+
+  labor_law:
+    domain_id: labor_law
+    display_name: "Diritto del Lavoro (CCNL)"
+    collection_prefix: "atanor_labor_law"
+    system_prompt_override: |
+      You specialize in Italian labor law, CCNL collective bargaining contracts,
+      employment regulations, and worker rights. Cite specific articles precisely
+      using the format [Source: filename, p.X]. When quoting article numbers,
+      always include the full reference (e.g., "art. 18 L. 300/1970").
+    chunking_params:
+      chunk_size: 800
+      chunk_overlap: 200
+    eval_dataset: "eval/data/gold_labor_law.jsonl"
+    sources:
+      - name: "CCNL Commercio"
+        type: manual_upload
+      - name: "D.Lgs. 66/2003"
+        type: manual_upload
+      - name: "Statuto dei Lavoratori (L. 300/1970)"
+        type: manual_upload

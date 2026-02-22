@@ -1,0 +1,48 @@
+# Environment
+.env
+.venv/           # Python 3.12 venv (use: source .venv/bin/activate)
+atanor/          # Legacy Python 3.13 venv (no torch wheels for py3.13)
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ChromaDB (generated vector store — rebuild from source docs)
+data/processed/
+
+# Audit logs and exports (tenant-specific, may contain PII)
+data/audit/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Model cache (large files, downloaded on demand)
+# sentence-transformers downloads to ~/.cache/huggingface/ by default
+
+# Eval reports (regenerate from gold dataset + system)
+eval/reports/
+
+# Temp files
+*.tmp
+*.bak
