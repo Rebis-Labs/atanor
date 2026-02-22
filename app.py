@@ -64,6 +64,16 @@ st.markdown(
 
     /* Sidebar always visible — hide the native collapse chevron */
     [data-testid="collapsedControl"] { display: none !important; }
+
+    /* Sidebar fixed to viewport — does not scroll with main content */
+    section[data-testid="stSidebar"] {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        height: 100vh !important;
+        overflow-y: auto;
+        z-index: 999;
+    }
     </style>
     """,
     unsafe_allow_html=True,
