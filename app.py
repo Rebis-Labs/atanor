@@ -62,20 +62,8 @@ st.markdown(
         font-style: italic;
     }
 
-    /* Hide native Streamlit sidebar chevron — we use our own toggle */
+    /* Sidebar always visible — hide the native collapse chevron */
     [data-testid="collapsedControl"] { display: none !important; }
-
-    /* Sidebar toggle button */
-    button[data-testid="baseButton-secondary"][kind="secondary"].sidebar-toggle,
-    div[data-testid="stButton"] > button.sidebar-toggle {
-        background: transparent;
-        border: 1px solid #2E75B6;
-        border-radius: 6px;
-        color: #2E75B6;
-        font-size: 1.1rem;
-        padding: 2px 10px;
-        line-height: 1.4;
-    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -218,25 +206,7 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # Main chat area
 # ---------------------------------------------------------------------------
-import streamlit.components.v1 as _components
-
-_toggle_col, _title_col = st.columns([1, 18])
-with _toggle_col:
-    _components.html(
-        """
-        <button onclick="(function(){
-            var s = window.parent.document.querySelector('section[data-testid=\\'stSidebar\\']');
-            if(s) s.style.display = (s.style.display === 'none') ? 'flex' : 'none';
-        })()" title="Apri/chiudi pannello" style="
-            background:transparent; border:1px solid #2E75B6; border-radius:6px;
-            color:#2E75B6; font-size:1.1rem; padding:4px 12px; cursor:pointer;
-            font-family:'Segoe UI',sans-serif; line-height:1.6;
-        ">☰</button>
-        """,
-        height=42,
-    )
-with _title_col:
-    st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
+st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
 st.caption(
     "Fai domande sui documenti caricati. Le risposte sono sempre citate con le fonti."
 )
