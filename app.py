@@ -115,18 +115,9 @@ def _init_session() -> None:
         st.session_state["total_queries"] = 0
     if "total_latency_ms" not in st.session_state:
         st.session_state["total_latency_ms"] = 0.0
-    if "sidebar_visible" not in st.session_state:
-        st.session_state["sidebar_visible"] = True
 
 
 _init_session()
-
-# Always inject sidebar visibility explicitly so the value is reset on every rerun
-_sidebar_display = "none" if not st.session_state["sidebar_visible"] else "flex"
-st.markdown(
-    f"<style>section[data-testid='stSidebar']{{display:{_sidebar_display} !important;}}</style>",
-    unsafe_allow_html=True,
-)
 
 dm = st.session_state["domain_manager"]
 conversation = st.session_state["conversation"]
@@ -227,11 +218,23 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # Main chat area
 # ---------------------------------------------------------------------------
+import streamlit.components.v1 as _components
+
 _toggle_col, _title_col = st.columns([1, 18])
 with _toggle_col:
-    if st.button("☰", key="toggle_sidebar", help="Apri/chiudi pannello"):
-        st.session_state["sidebar_visible"] = not st.session_state["sidebar_visible"]
-        st.rerun()
+    _components.html(
+        """
+        <button onclick="(function(){
+            var s = window.parent.document.querySelector('section[data-testid=\\'stSidebar\\']');
+            if(s) s.style.display = (s.style.display === 'none') ? 'flex' : 'none';
+        })()" title="Apri/chiudi pannello" style="
+            background:transparent; border:1px solid #2E75B6; border-radius:6px;
+            color:#2E75B6; font-size:1.1rem; padding:4px 12px; cursor:pointer;
+            font-family:'Segoe UI',sans-serif; line-height:1.6;
+        ">☰</button>
+        """,
+        height=42,
+    )
 with _title_col:
     st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
 st.caption(
