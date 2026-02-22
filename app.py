@@ -121,12 +121,12 @@ def _init_session() -> None:
 
 _init_session()
 
-# Inject dynamic CSS to show/hide the sidebar panel
-if not st.session_state["sidebar_visible"]:
-    st.markdown(
-        "<style>section[data-testid='stSidebar']{display:none;}</style>",
-        unsafe_allow_html=True,
-    )
+# Always inject sidebar visibility explicitly so the value is reset on every rerun
+_sidebar_display = "none" if not st.session_state["sidebar_visible"] else "flex"
+st.markdown(
+    f"<style>section[data-testid='stSidebar']{{display:{_sidebar_display} !important;}}</style>",
+    unsafe_allow_html=True,
+)
 
 dm = st.session_state["domain_manager"]
 conversation = st.session_state["conversation"]
