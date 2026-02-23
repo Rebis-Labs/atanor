@@ -80,6 +80,7 @@ def process_upload(
             domain_id=domain_id,
             tenant_id=tenant_id,
             uploaded_by=uploaded_by,
+            original_filename=filename,
         )
         summary["filename"] = filename
         logger.info("upload_processed", **summary)

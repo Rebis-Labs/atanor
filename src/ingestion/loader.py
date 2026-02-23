@@ -74,6 +74,7 @@ def load_pdf(
     file_path: str,
     uploaded_by: str = "system",
     domain: str = "labor_law",
+    original_filename: Optional[str] = None,
 ) -> list[PageDocument]:
     """
     Load a PDF file and extract text page-by-page.
@@ -82,6 +83,7 @@ def load_pdf(
         file_path: Absolute or relative path to the PDF.
         uploaded_by: Identifier of who uploaded the file.
         domain: Domain this document belongs to.
+        original_filename: Original filename (used when file_path is a temp file).
 
     Returns:
         List of PageDocument objects, one per non-empty page.
@@ -92,7 +94,7 @@ def load_pdf(
 
     file_hash = _compute_file_hash(str(path))
     extraction_date = datetime.utcnow().isoformat()
-    source_file = path.name
+    source_file = original_filename or path.name
 
     logger.info("loading_pdf", path=str(path), hash=file_hash[:8])
 

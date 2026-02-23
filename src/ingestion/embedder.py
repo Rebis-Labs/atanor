@@ -139,13 +139,17 @@ def ingest_file(
     domain_id: str,
     tenant_id: str = "default",
     uploaded_by: str = "system",
+    original_filename: Optional[str] = None,
 ) -> dict:
     """
     Full ingestion pipeline for a single PDF: load → chunk → embed.
 
     Returns a summary dict with pages, chunks, and duplicates_skipped.
     """
-    pages: list[PageDocument] = load_pdf(file_path, uploaded_by=uploaded_by, domain=domain_id)
+    pages: list[PageDocument] = load_pdf(
+        file_path, uploaded_by=uploaded_by, domain=domain_id,
+        original_filename=original_filename,
+    )
     chunks = chunk_documents(pages)
     stored = embed_chunks(chunks, domain_id=domain_id, tenant_id=tenant_id)
 
