@@ -26,12 +26,33 @@ st.markdown(
     /* Hide default Streamlit branding */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
-    header {visibility: hidden;}
 
     /* Primary color: #2E75B6 */
     :root { --primary: #2E75B6; }
 
-    .stApp { background-color: #FFFFFF; font-family: 'Segoe UI', sans-serif; }
+    .stApp { background-color: #FFFFFF; font-family: 'Segoe UI', sans-serif; color: #1a1a1a; }
+
+    /* Sidebar styling — let Streamlit handle open/close natively */
+    section[data-testid="stSidebar"] {
+        background-color: #f8f9fb;
+    }
+    section[data-testid="stSidebar"] .stMarkdown,
+    section[data-testid="stSidebar"] .stSelectbox label,
+    section[data-testid="stSidebar"] .stMetric label,
+    section[data-testid="stSidebar"] .stMetric [data-testid="stMetricValue"],
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span {
+        color: #1a1a1a !important;
+    }
+
+    /* Make the sidebar collapse/expand arrow clearly visible */
+    [data-testid="collapsedControl"] {
+        color: #2E75B6 !important;
+        background-color: #f0f4f8 !important;
+        border: 1px solid #d0d8e0 !important;
+        border-radius: 6px !important;
+        z-index: 1000 !important;
+    }
 
     .chat-message-user {
         background: #f0f4f8;
@@ -39,6 +60,7 @@ st.markdown(
         border-radius: 6px;
         padding: 10px 14px;
         margin-bottom: 8px;
+        color: #1a1a1a;
     }
     .chat-message-assistant {
         background: #ffffff;
@@ -47,6 +69,7 @@ st.markdown(
         padding: 10px 14px;
         margin-bottom: 8px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        color: #1a1a1a;
     }
     .metric-badge {
         display: inline-block;
@@ -54,7 +77,7 @@ st.markdown(
         border-radius: 12px;
         padding: 2px 10px;
         font-size: 0.75rem;
-        color: #555;
+        color: #444;
         margin-right: 6px;
     }
     .refused-answer {
@@ -62,17 +85,9 @@ st.markdown(
         font-style: italic;
     }
 
-    /* Sidebar always visible — hide the native collapse chevron */
-    [data-testid="collapsedControl"] { display: none !important; }
-
-    /* Sidebar fixed to viewport — does not scroll with main content */
-    section[data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0;
-        left: 0;
-        height: 100vh !important;
-        overflow-y: auto;
-        z-index: 999;
+    /* Ensure chat messages have good contrast */
+    .stChatMessage p, .stChatMessage span, .stChatMessage li {
+        color: #1a1a1a !important;
     }
     </style>
     """,
