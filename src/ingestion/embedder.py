@@ -24,6 +24,7 @@ def _get_model():
     global _model
     if _model is None:
         from sentence_transformers import SentenceTransformer  # lazy import
+        import src.utils.torch_compat  # noqa: F401 — patch torch.load CVE check for torch <2.6
         logger.info("loading_embedding_model", model=config.EMBEDDING_MODEL)
         _model = SentenceTransformer(config.EMBEDDING_MODEL, device=config.EMBEDDING_DEVICE)
         logger.info("embedding_model_loaded", model=config.EMBEDDING_MODEL)
