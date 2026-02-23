@@ -126,6 +126,11 @@ def render_upload_ui(
     import streamlit as st
 
     st.markdown("### 📄 Carica Documenti")
+    from src.domains.manager import get_domain_manager
+    _dm = get_domain_manager()
+    _active = _dm.get_domain(domain_id)
+    _domain_label = _active.display_name if _active else domain_id
+    st.info(f"Dominio attivo: **{_domain_label}**")
     uploaded_file = st.file_uploader(
         "Trascina o seleziona un file (PDF / DOCX)",
         type=["pdf", "docx"],
