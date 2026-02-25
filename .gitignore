@@ -16,11 +16,17 @@ build/
 .mypy_cache/
 .ruff_cache/
 
+# Raw source PDFs (copyrighted legal documents — download your own)
+data/raw/
+
 # ChromaDB (generated vector store — rebuild from source docs)
 data/processed/
 
 # Audit logs and exports (tenant-specific, may contain PII)
 data/audit/
+
+# Internal strategy documents (not for public distribution)
+*.docx
 
 # macOS
 .DS_Store
