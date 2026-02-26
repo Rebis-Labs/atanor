@@ -74,6 +74,24 @@ All tuneable values live in `config.py`. The most commonly adjusted:
 - `MAX_CRAG_REWRITES`: max query rewrite cycles (default 2)
 - `CONVERSATION_BUFFER_SIZE`: turns kept in memory (default 5)
 
+## Branch Strategy (Multi-Agent Development)
+
+Multiple Claude Code agents may work on this codebase in parallel. Each works on its own feature branch to avoid conflicts.
+
+| Branch | Owner | Purpose |
+|--------|-------|---------|
+| `main` | shared | Stable base. Only merge completed, tested feature branches here. |
+| `feature/acquisition-pipeline` | Agent: Acquisition | Module 5.4 + 5.4b — Document & Jurisprudence ETL pipeline (`acquisition/` directory, source registry, crawlers, processors, indexer, scheduler). |
+| `feature/core-improvements` | Agent: Core | Core RAG enhancements — changes to `config.py`, `src/crag/`, `src/retrieval/`, `src/ingestion/`, `eval/`. |
+
+**Rules for agents:**
+- NEVER commit directly to `main` except for CLAUDE.md coordination updates.
+- Always work on your assigned feature branch.
+- If you need something from another branch, ask the user to merge — do NOT cherry-pick or rebase across branches yourself.
+- Before starting work, verify you are on the correct branch with `git branch --show-current`.
+- The `acquisition/` directory is EXCLUSIVELY owned by `feature/acquisition-pipeline`. Core files under `src/`, `eval/`, `config.py` are owned by `feature/core-improvements`.
+- If a cross-cutting change is needed (e.g., acquisition pipeline needs to modify `config.py`), document the needed change and ask the user to coordinate.
+
 ## Pydantic Models
 
 Key models and where they live:
