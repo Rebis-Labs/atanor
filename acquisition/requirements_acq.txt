@@ -13,6 +13,7 @@ beautifulsoup4>=4.12.0
 lxml>=5.0.0
 
 # OCR for scanned PDFs (optional, Module 5.4b Phase 6)
-# pytesseract>=0.3.10
-# pdf2image>=1.17.0
-# opencv-python-headless>=4.9.0
+# Requires Tesseract system package: brew install tesseract tesseract-lang
+# Or for EasyOCR: pip install easyocr (slower, no system deps)
+pytesseract>=0.3.10
+pdf2image>=1.17.0
