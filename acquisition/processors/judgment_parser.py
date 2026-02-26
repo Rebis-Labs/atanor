@@ -53,11 +53,12 @@ _ARTICLE_CITE_RE = re.compile(
 )
 
 # Cited sentenze: "Cass. n. 12345/2023", "Cass., Sez. III, n. 5678/2020"
+# Uses re.DOTALL so the {0,60} gap can span line breaks in wrapped text.
 _SENTENZA_CITE_RE = re.compile(
     r"(?:Cass\.?|Cassazione|C(?:orte)?\s+Cost\.?|Cons\.?\s+St\.?|TAR)"
-    r"[^,\n]{0,40}?"
+    r".{0,60}?"
     r"n\.?\s*(\d{2,6})\s*/\s*(\d{4})",
-    re.IGNORECASE,
+    re.IGNORECASE | re.DOTALL,
 )
 
 # Judge name pattern: "Dott. Cognome" or "Cons. Cognome"
