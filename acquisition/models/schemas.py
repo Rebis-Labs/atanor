@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import enum
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -87,7 +87,7 @@ class CrawlResult(BaseModel):
     """Output of a single crawl attempt."""
 
     source_id: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     status: CrawlStatus
     content_hash: str | None = None
     raw_content_path: str | None = None
@@ -122,7 +122,7 @@ class AcquiredDocument(BaseModel):
     articles: list[ArticleUnit] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
     content_hash: str = ""
-    acquired_at: datetime = Field(default_factory=datetime.utcnow)
+    acquired_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ChangeDelta(BaseModel):
@@ -179,7 +179,7 @@ class JudgmentRaw(BaseModel):
     official_massima: str | None = None
     url: str | None = None
     raw_metadata: dict[str, Any] = Field(default_factory=dict)
-    crawled_at: datetime = Field(default_factory=datetime.utcnow)
+    crawled_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class JudgmentParsed(BaseModel):
@@ -193,7 +193,7 @@ class JudgmentParsed(BaseModel):
     sentenze_citate: list[JudgmentCitedRef] = Field(default_factory=list)
     judges: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
-    parsed_at: datetime = Field(default_factory=datetime.utcnow)
+    parsed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class MassimaResult(BaseModel):

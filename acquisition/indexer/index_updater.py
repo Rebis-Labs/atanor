@@ -6,7 +6,7 @@ Handles both legislation (atanor_{domain}_{tenant}) and jurisprudence
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -180,7 +180,7 @@ def _update_registry(
         if row:
             row.chunk_count = chunk_count
             row.collection_name = collection_name
-            row.last_crawled = datetime.utcnow()
+            row.last_crawled = datetime.now(UTC)
         else:
             session.add(DocumentRegistry(
                 source_id=source_id,
@@ -188,7 +188,7 @@ def _update_registry(
                 source_type="jurisprudence" if jurisprudence else "legislation",
                 chunk_count=chunk_count,
                 collection_name=collection_name,
-                last_crawled=datetime.utcnow(),
+                last_crawled=datetime.now(UTC),
             ))
         session.commit()
     finally:

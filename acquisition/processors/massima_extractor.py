@@ -7,7 +7,7 @@ avoid re-generation.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from acquisition.acq_config import MASSIMA_MAX_TOKENS, MASSIMA_MIN_MOTIVI_TOKENS, MASSIMA_MODEL
 from acquisition.models.database import MassimaCache, get_session
@@ -88,7 +88,7 @@ async def extract_massima(parsed: JudgmentParsed) -> MassimaResult | None:
         is_generated=True,
         generation_model=MASSIMA_MODEL,
         confidence=0.85,
-        generated_at=datetime.utcnow(),
+        generated_at=datetime.now(UTC),
     )
 
     # Cache the result

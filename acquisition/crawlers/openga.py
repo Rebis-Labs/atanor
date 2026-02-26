@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from acquisition.acq_config import ACQ_RAW_DIR, OPENGA_BASE_URL
@@ -33,7 +33,7 @@ class OpenGACrawler(BaseCrawler):
     # ------------------------------------------------------------------
 
     async def crawl(self, source: SourceConfig) -> CrawlResult:
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(UTC)
 
         # Step 1: discover dataset resources (CSV links)
         resource_urls = await self._discover_resources(source)
@@ -237,7 +237,7 @@ class OpenGACrawler(BaseCrawler):
 
         out_dir = ACQ_RAW_DIR / "openga"
         out_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         path = out_dir / f"{source_id}_{ts}.jsonl"
         with path.open("w", encoding="utf-8") as f:
             for j in judgments:

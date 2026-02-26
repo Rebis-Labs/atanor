@@ -7,7 +7,7 @@ re-embedded, saving ~99% of embedding costs on routine updates.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from acquisition.acq_config import HUMAN_REVIEW_THRESHOLD
 from acquisition.models.database import DocumentRegistry, get_session
@@ -93,8 +93,8 @@ def save_article_hashes(source_id: str, articles: list[ArticleUnit], domain: str
         row = session.query(DocumentRegistry).filter_by(source_id=source_id).first()
         if row:
             row.article_hashes = hashes
-            row.last_crawled = datetime.utcnow()
-            row.last_changed = datetime.utcnow()
+            row.last_crawled = datetime.now(UTC)
+            row.last_changed = datetime.now(UTC)
             row.current_hash = _combined_hash(hashes)
         else:
             session.add(DocumentRegistry(
@@ -102,8 +102,8 @@ def save_article_hashes(source_id: str, articles: list[ArticleUnit], domain: str
                 domain=domain,
                 article_hashes=hashes,
                 current_hash=_combined_hash(hashes),
-                last_crawled=datetime.utcnow(),
-                last_changed=datetime.utcnow(),
+                last_crawled=datetime.now(UTC),
+                last_changed=datetime.now(UTC),
             ))
         session.commit()
     finally:

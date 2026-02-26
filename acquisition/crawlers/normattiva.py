@@ -13,7 +13,7 @@ Workflow:
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from acquisition.acq_config import (
@@ -40,7 +40,7 @@ class NormattivaCrawler(BaseCrawler):
 
     async def crawl(self, source: SourceConfig) -> CrawlResult:
         params = source.crawler_params
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(UTC)
 
         # Step 1: search for the act
         urn = await self._search_act(params)
@@ -181,7 +181,7 @@ class NormattivaCrawler(BaseCrawler):
         """Persist raw downloaded text to disk."""
         out_dir = ACQ_RAW_DIR / "normattiva"
         out_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         path = out_dir / f"{source_id}_{ts}.txt"
         path.write_text(text, encoding="utf-8")
         return path

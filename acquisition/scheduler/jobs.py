@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 
 from acquisition.acq_config import SCHEDULER_TIMEZONE
 from acquisition.models.schemas import ScheduleType

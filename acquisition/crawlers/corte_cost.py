@@ -7,7 +7,7 @@ massime — we use them directly instead of LLM-generated ones.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -34,12 +34,12 @@ class CorteCostituzionaleCrawler(BaseCrawler):
         super().__init__(rate_limit=2.0)
 
     async def crawl(self, source: SourceConfig) -> CrawlResult:
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(UTC)
 
         judgments: list[JudgmentRaw] = []
 
         # Crawl recent years (configurable via params, default: last 3 years)
-        current_year = datetime.utcnow().year
+        current_year = datetime.now(UTC).year
         years_back = source.crawler_params.model_extra.get("years_back", 3)
 
         for year in range(current_year, current_year - years_back, -1):
@@ -192,7 +192,7 @@ class CorteCostituzionaleCrawler(BaseCrawler):
 
         out_dir = ACQ_RAW_DIR / "corte_cost"
         out_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         path = out_dir / f"{source_id}_{ts}.jsonl"
         with path.open("w", encoding="utf-8") as f:
             for j in judgments:

@@ -10,7 +10,7 @@ rather than retrying aggressively.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -38,7 +38,7 @@ class SentenzeWebCrawler(BaseCrawler):
         super().__init__(rate_limit=3.0)  # strict: 3s minimum between requests
 
     async def crawl(self, source: SourceConfig) -> CrawlResult:
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(UTC)
 
         # Step 0: check robots.txt
         if source.crawler_params.respect_robots_txt:
@@ -57,7 +57,7 @@ class SentenzeWebCrawler(BaseCrawler):
                 )
 
         # Step 1: crawl by sezione + anno
-        current_year = datetime.utcnow().year
+        current_year = datetime.now(UTC).year
         sezioni = ["Sez. Lavoro", "Sez. I", "Sez. II", "Sez. III"]
         years_back = source.crawler_params.model_extra.get("years_back", 2)
 
@@ -202,7 +202,7 @@ class SentenzeWebCrawler(BaseCrawler):
 
         out_dir = ACQ_RAW_DIR / "sentenzeweb"
         out_dir.mkdir(parents=True, exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         path = out_dir / f"{source_id}_{ts}.jsonl"
         with path.open("w", encoding="utf-8") as f:
             for j in judgments:

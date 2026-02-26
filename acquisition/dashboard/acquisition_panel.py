@@ -9,7 +9,7 @@ trigger controls. Can be embedded in ATANOR's main app.py via:
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import streamlit as st
 
@@ -72,7 +72,7 @@ def _render_metrics_row() -> None:
         )
         recent_crawls = (
             session.query(CrawlLog)
-            .filter(CrawlLog.started_at >= datetime.utcnow() - timedelta(days=7))
+            .filter(CrawlLog.started_at >= datetime.now(UTC) - timedelta(days=7))
             .count()
         )
         failures = (

@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import textwrap
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 

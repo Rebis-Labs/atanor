@@ -8,7 +8,7 @@ or for all sources.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 
 from acquisition.crawlers.base import BaseCrawler
 from acquisition.crawlers.cnel import CNELCrawler
@@ -264,7 +264,7 @@ def _log_crawl(result: CrawlResult, source: SourceConfig) -> None:
         session.add(CrawlLog(
             source_id=result.source_id,
             started_at=result.timestamp,
-            completed_at=datetime.utcnow(),
+            completed_at=datetime.now(UTC),
             status=result.status.value,
             content_hash=result.content_hash,
             articles_added=result.articles_found,
@@ -286,14 +286,14 @@ def _update_health(source_id: str, success: bool) -> None:
         if row:
             if success:
                 row.consecutive_failures = 0
-                row.last_success = datetime.utcnow()
+                row.last_success = datetime.now(UTC)
             else:
                 row.consecutive_failures += 1
         else:
             session.add(SourceHealth(
                 source_id=source_id,
                 consecutive_failures=0 if success else 1,
-                last_success=datetime.utcnow() if success else None,
+                last_success=datetime.now(UTC) if success else None,
                 is_active=True,
             ))
         session.commit()

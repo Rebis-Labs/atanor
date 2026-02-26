@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from acquisition.models.schemas import (
     ArticleCitedRef,
@@ -91,7 +91,7 @@ def parse_judgment(raw: JudgmentRaw) -> JudgmentParsed:
         articoli_citati=articoli,
         sentenze_citate=sentenze,
         judges=judges,
-        parsed_at=datetime.utcnow(),
+        parsed_at=datetime.now(UTC),
     )
 
 

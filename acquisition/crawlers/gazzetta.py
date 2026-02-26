@@ -8,7 +8,7 @@ Normattiva when amendments are detected.
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from xml.etree import ElementTree as ET
 
 from acquisition.crawlers.base import BaseCrawler
@@ -32,7 +32,7 @@ class GazzettaCrawler(BaseCrawler):
     """Monitor for Gazzetta Ufficiale RSS, detects amendments to tracked statutes."""
 
     async def crawl(self, source: SourceConfig) -> CrawlResult:
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(UTC)
 
         try:
             resp = await self._get(_GU_RSS_URL)

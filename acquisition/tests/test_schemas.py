@@ -1,6 +1,6 @@
 """Tests for acquisition Pydantic schemas."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -197,7 +197,7 @@ class TestMassimaResult:
             is_generated=True,
             generation_model="openai/gpt-4o-mini",
             confidence=0.85,
-            generated_at=datetime.utcnow(),
+            generated_at=datetime.now(UTC),
         )
         assert m.is_generated
         assert m.generation_model == "openai/gpt-4o-mini"

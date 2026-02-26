@@ -6,7 +6,7 @@ import asyncio
 import hashlib
 import time
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import UTC, datetime
 
 import httpx
 
@@ -129,7 +129,7 @@ class BaseCrawler(ABC):
 
     async def execute(self, source: SourceConfig) -> CrawlResult:
         """Run the crawl with timing, error handling, and logging."""
-        start = datetime.utcnow()
+        start = datetime.now(UTC)
         t0 = time.monotonic()
 
         try:

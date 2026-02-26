@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import (
@@ -32,7 +32,7 @@ class CrawlLog(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     source_id = Column(String, nullable=False, index=True)
-    started_at = Column(DateTime, default=datetime.utcnow)
+    started_at = Column(DateTime, default=lambda: datetime.now(UTC))
     completed_at = Column(DateTime, nullable=True)
     status = Column(String, nullable=False)  # success | no_change | failed | partial
     content_hash = Column(String, nullable=True)
@@ -89,7 +89,7 @@ class JudgmentRegistry(Base):
     has_massima = Column(Boolean, default=False)
     massima_is_official = Column(Boolean, default=False)
     chunk_count = Column(Integer, default=0)
-    indexed_at = Column(DateTime, default=datetime.utcnow)
+    indexed_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class MassimaCache(Base):
@@ -103,7 +103,7 @@ class MassimaCache(Base):
     is_official = Column(Boolean, default=False)
     generation_model = Column(String, nullable=True)
     confidence = Column(Float, default=1.0)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
