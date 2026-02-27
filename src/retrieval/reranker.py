@@ -8,7 +8,7 @@ from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-_reranker: Optional[CrossEncoder] = None
+_reranker: Optional[Any] = None
 
 
 def _get_reranker() -> Any:
@@ -51,10 +51,19 @@ def rerank(
         reverse=True,
     )
 
+    threshold = config.RERANKER_SCORE_THRESHOLD
     final = []
     for result, score in reranked[:top_n]:
+        if float(score) < threshold:
+            continue
         result.retrieval_score = float(score)
         final.append(result)
+
+    # Always keep at least 1 document (the highest-scoring one)
+    if not final and reranked:
+        best_result, best_score = reranked[0]
+        best_result.retrieval_score = float(best_score)
+        final.append(best_result)
 
     logger.info("reranking_complete", input_docs=len(results), output_docs=len(final))
     return final
