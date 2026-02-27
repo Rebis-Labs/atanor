@@ -69,7 +69,7 @@ def grade_documents(
     for doc in documents:
         prompt_messages = GRADING_PROMPT.format_messages(
             question=question,
-            document=doc.text[:1500],  # truncate to save tokens
+            document=doc.text[:3000],  # truncate to save tokens
         )
         t0 = time.time()
         try:

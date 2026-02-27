@@ -49,6 +49,9 @@ data/audit/
 # Eval reports (regenerate from gold dataset + system)
 eval/reports/
 
+# Development log (session-specific, not for repo)
+DEVLOG.md
+
 # Temp files
 *.tmp
 *.bak

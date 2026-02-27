@@ -68,7 +68,7 @@ def context_relevancy(question: str, retrieved_chunks: list[str]) -> float:
     relevant = 0
     for chunk in retrieved_chunks:
         prompt = (
-            f'Question: {question}\n\nChunk:\n{chunk[:800]}\n\n'
+            f'Question: {question}\n\nChunk:\n{chunk[:3000]}\n\n'
             f'Does this chunk contain information relevant to answering the question? '
             f'Return ONLY JSON: {{"relevant": true or false}}'
         )

@@ -29,20 +29,20 @@ EMBEDDING_MODEL: str = "BAAI/bge-m3"
 EMBEDDING_DEVICE: str = os.getenv("EMBEDDING_DEVICE", "cpu")  # cpu | mps | cuda
 GENERATION_MODEL: str = "openai/gpt-4o-mini"
 GRADING_MODEL: str = "openai/gpt-4o-mini"
-RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RERANKER_MODEL: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 
 # ---------------------------------------------------------------------------
 # Chunking
 # ---------------------------------------------------------------------------
-CHUNK_SIZE: int = 800          # tokens
-CHUNK_OVERLAP: int = 200       # tokens
+CHUNK_SIZE: int = 600          # tokens
+CHUNK_OVERLAP: int = 120       # tokens
 DEDUP_THRESHOLD: float = 0.90  # Jaccard similarity above which chunks are duplicates
 
 # ---------------------------------------------------------------------------
 # Retrieval
 # ---------------------------------------------------------------------------
 TOP_K_RETRIEVAL: int = 10   # candidates from each retriever (dense + BM25)
-TOP_K_FINAL: int = 5        # documents returned after RRF / reranking
+TOP_K_FINAL: int = 3        # documents returned after RRF / reranking
 RRF_K: int = 60             # RRF constant (standard)
 
 # ---------------------------------------------------------------------------
@@ -64,7 +64,8 @@ MAX_TOTAL_UPLOAD_SIZE_MB: int = 500
 # ---------------------------------------------------------------------------
 # Feature flags
 # ---------------------------------------------------------------------------
-ENABLE_RERANKER: bool = False  # cross-encoder reranking (v1.1)
+ENABLE_RERANKER: bool = True  # cross-encoder reranking
+RERANKER_SCORE_THRESHOLD: float = 0.0  # drop chunks scoring below this
 
 # ---------------------------------------------------------------------------
 # Language support

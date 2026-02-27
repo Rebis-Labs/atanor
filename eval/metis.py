@@ -16,6 +16,7 @@ from eval.metrics import (
     faithfulness,
     refusal_accuracy,
 )
+import config
 from src.crag.graph import run_crag
 from src.utils.logger import get_logger
 
@@ -54,11 +55,16 @@ def evaluate_single(
         )
         latency_ms = (time.time() - t0) * 1000
 
-        # Retrieve the same documents for metric calculation
+        # Retrieve the same documents for metric calculation (mirror CRAG pipeline)
         from src.retrieval.retriever import HybridRetriever
 
         retriever = HybridRetriever(domain_id=domain_id, tenant_id=tenant_id)
-        docs = retriever.retrieve(item.question)
+        if config.ENABLE_RERANKER:
+            from src.retrieval.reranker import rerank
+            docs = retriever.retrieve(item.question, top_n=config.TOP_K_RETRIEVAL)
+            docs = rerank(item.question, docs)
+        else:
+            docs = retriever.retrieve(item.question)
         retrieved_texts = [d.text for d in docs]
         retrieved_sources = [d.source_file for d in docs]
 

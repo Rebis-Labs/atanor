@@ -12,6 +12,7 @@ from typing import Annotated, Any, Optional
 from langchain_core.messages import AIMessage
 from langgraph.graph import END, StateGraph
 
+import config
 from src.crag.grader import check_answer_quality, check_hallucination, grade_documents
 from src.crag.rewriter import rewrite_query
 from src.generation.generator import GenerationResult, generate
@@ -64,7 +65,7 @@ class CRAGState(dict):
 
 
 def node_retrieve(state: CRAGState) -> CRAGState:
-    """Retrieve documents for the current question.
+    """Retrieve documents for the current question, with optional reranking.
 
     Uses DualCollectionRetriever (legislation + jurisprudence) when the
     acquisition module is available, otherwise falls back to HybridRetriever.
@@ -79,7 +80,13 @@ def node_retrieve(state: CRAGState) -> CRAGState:
     if _Retriever is not HybridRetriever:
         retrieve_kwargs["sources"] = state.get("sources", "both")
 
-    docs = retriever.retrieve(state["question"], **retrieve_kwargs)
+    if config.ENABLE_RERANKER:
+        docs = retriever.retrieve(state["question"], top_n=config.TOP_K_RETRIEVAL, **retrieve_kwargs)
+        from src.retrieval.reranker import rerank
+        docs = rerank(state["question"], docs)
+    else:
+        docs = retriever.retrieve(state["question"], **retrieve_kwargs)
+
     logger.info("node_retrieve", n_docs=len(docs), question=state["question"][:60])
     return {**state, "documents": docs}
 
