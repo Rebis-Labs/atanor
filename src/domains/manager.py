@@ -32,6 +32,7 @@ class DomainConfig(BaseModel):
     display_name: str
     collection_prefix: str
     system_prompt_override: str = ""
+    include_jurisprudence: bool = False
     chunking_params: ChunkingParams = Field(default_factory=ChunkingParams)
     eval_dataset: str = ""
     sources: list[DomainSource] = Field(default_factory=list)
