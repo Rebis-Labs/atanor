@@ -105,6 +105,15 @@ from src.generation.guardrails import validate_input
 from src.memory.conversation import get_or_create_session
 from src.utils.tracing import configure_tracing
 
+# Acquisition pipeline integration (optional)
+_HAS_ACQUISITION = False
+try:
+    from acquisition.indexer.dual_retriever import DualCollectionRetriever
+    from acquisition.dashboard.acquisition_panel import render_acquisition_panel
+    _HAS_ACQUISITION = True
+except ImportError:
+    pass
+
 configure_tracing()
 
 
@@ -185,7 +194,16 @@ with st.sidebar:
         except Exception:
             n_docs = 0
 
-        st.metric("Chunks nel DB", n_docs)
+        st.metric("Chunks legislazione", n_docs)
+
+        # Jurisprudence collection count (if available)
+        try:
+            juris_name = f"atanor_{active_domain.domain_id}_default_juris"
+            juris_col = client.get_collection(juris_name)
+            n_juris = juris_col.count()
+        except Exception:
+            n_juris = 0
+        st.metric("Chunks giurisprudenza", n_juris)
     except Exception:
         st.caption("DB non disponibile")
 
@@ -229,106 +247,134 @@ with st.sidebar:
 
 
 # ---------------------------------------------------------------------------
+# Main area: Chat or Acquisition panel
+# ---------------------------------------------------------------------------
+if _HAS_ACQUISITION:
+    tab_chat, tab_acquisition = st.tabs(["Chat", "Acquisition Pipeline"])
+else:
+    tab_chat = st.container()
+
+if _HAS_ACQUISITION:
+    with tab_acquisition:
+        render_acquisition_panel()
+
+# ---------------------------------------------------------------------------
 # Main chat area
 # ---------------------------------------------------------------------------
-st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
-st.caption(
-    "Fai domande sui documenti caricati. Le risposte sono sempre citate con le fonti."
-)
+with tab_chat:
+    st.markdown(f"## ⚗️ ATANOR &nbsp;·&nbsp; {active_domain.display_name}")
+    st.caption(
+        "Fai domande sui documenti caricati. Le risposte sono sempre citate con le fonti."
+    )
 
-# Render existing messages
-for msg in st.session_state["messages"]:
-    role = msg["role"]
-    if role == "user":
+    # Render existing messages
+    for msg in st.session_state["messages"]:
+        role = msg["role"]
+        if role == "user":
+            with st.chat_message("user"):
+                st.markdown(msg["content"])
+        else:
+            with st.chat_message("assistant"):
+                css_class = "refused-answer" if msg.get("refused") else ""
+                st.markdown(
+                    f'<div class="{css_class}">{msg["content"]}</div>',
+                    unsafe_allow_html=True,
+                )
+                if msg.get("citations"):
+                    with st.expander("📚 Fonti", expanded=False):
+                        for cit in msg["citations"]:
+                            st.markdown(
+                                f"- **{cit['source_file']}** — p. {cit['page_number']}"
+                            )
+
+                badges = ""
+                if msg.get("latency_ms"):
+                    badges += f'<span class="metric-badge">⏱ {msg["latency_ms"]:.0f} ms</span>'
+                if msg.get("tokens_total"):
+                    badges += f'<span class="metric-badge">🔤 {msg["tokens_total"]} token</span>'
+                if msg.get("refused"):
+                    badges += '<span class="metric-badge" style="color:#AA0000">⛔ Rifiutata</span>'
+                if badges:
+                    st.markdown(badges, unsafe_allow_html=True)
+
+    # -------------------------------------------------------------------
+    # Input
+    # -------------------------------------------------------------------
+    user_input = st.chat_input("Fai una domanda…")
+
+    if user_input:
+        # --- Guardrails ---
+        guard = validate_input(user_input)
+        if not guard.allowed:
+            with st.chat_message("assistant"):
+                st.warning(guard.refusal_message)
+            st.stop()
+
+        if guard.pii_warning:
+            st.warning(guard.pii_warning)
+
+        st.session_state["messages"].append({"role": "user", "content": user_input})
         with st.chat_message("user"):
-            st.markdown(msg["content"])
-    else:
+            st.markdown(user_input)
+
+        conversation.add_user_turn(user_input)
+
+        # --- Stream response ---
         with st.chat_message("assistant"):
-            css_class = "refused-answer" if msg.get("refused") else ""
-            st.markdown(
-                f'<div class="{css_class}">{msg["content"]}</div>',
-                unsafe_allow_html=True,
-            )
-            # Sources expander
-            if msg.get("citations"):
-                with st.expander("📚 Fonti", expanded=False):
-                    for cit in msg["citations"]:
-                        st.markdown(
-                            f"- **{cit['source_file']}** — p. {cit['page_number']}"
-                        )
+            t0 = time.time()
+            full_answer = ""
 
-            # Metrics badge
-            badges = ""
-            if msg.get("latency_ms"):
-                badges += f'<span class="metric-badge">⏱ {msg["latency_ms"]:.0f} ms</span>'
-            if msg.get("tokens_total"):
-                badges += f'<span class="metric-badge">🔤 {msg["tokens_total"]} token</span>'
-            if msg.get("refused"):
-                badges += '<span class="metric-badge" style="color:#AA0000">⛔ Rifiutata</span>'
-            if badges:
-                st.markdown(badges, unsafe_allow_html=True)
+            placeholder = st.empty()
+            try:
+                from src.generation.generator import stream_generate
+                from src.retrieval.reranker import rerank
 
+                # Use DualCollectionRetriever if available, else HybridRetriever
+                if _HAS_ACQUISITION:
+                    retriever = DualCollectionRetriever(
+                        domain_id=active_domain.domain_id, tenant_id="default"
+                    )
+                else:
+                    from src.retrieval.retriever import HybridRetriever
+                    retriever = HybridRetriever(
+                        domain_id=active_domain.domain_id, tenant_id="default"
+                    )
+                docs = retriever.retrieve(user_input)
+                docs = rerank(user_input, docs)
 
-# ---------------------------------------------------------------------------
-# Input
-# ---------------------------------------------------------------------------
-user_input = st.chat_input("Fai una domanda…")
+                stream_text = ""
+                for chunk in stream_generate(
+                    question=user_input,
+                    documents=docs,
+                    domain_display_name=active_domain.display_name,
+                    chat_history=conversation.to_dict_list()[:-1],
+                    domain_system_prompt=active_domain.system_prompt_override,
+                ):
+                    stream_text += chunk
+                    placeholder.markdown(stream_text + "▌")
+                placeholder.markdown(stream_text)
+                full_answer = stream_text
 
-if user_input:
-    # --- Guardrails ---
-    guard = validate_input(user_input)
-    if not guard.allowed:
-        with st.chat_message("assistant"):
-            st.warning(guard.refusal_message)
-        st.stop()
+            except Exception as exc:
+                from src.crag.graph import run_crag as _run_crag
 
-    if guard.pii_warning:
-        st.warning(guard.pii_warning)
+                result = _run_crag(
+                    question=user_input,
+                    domain_id=active_domain.domain_id,
+                    tenant_id="default",
+                    domain_display_name=active_domain.display_name,
+                    domain_system_prompt=active_domain.system_prompt_override,
+                    conversation_history=conversation.to_dict_list()[:-1],
+                )
+                placeholder.markdown(result.answer)
+                full_answer = result.answer
+                docs = []
 
-    # --- Display user message ---
-    st.session_state["messages"].append({"role": "user", "content": user_input})
-    with st.chat_message("user"):
-        st.markdown(user_input)
+            latency_ms = (time.time() - t0) * 1000
 
-    # --- Update conversation buffer ---
-    conversation.add_user_turn(user_input)
+            from src.crag.graph import run_crag
 
-    # --- Stream response ---
-    with st.chat_message("assistant"):
-        t0 = time.time()
-        full_answer = ""
-
-        # Use streaming for the display; run full CRAG in background for metadata
-        placeholder = st.empty()
-        try:
-            from src.generation.generator import stream_generate
-            from src.retrieval.retriever import HybridRetriever
-            from src.retrieval.reranker import rerank
-
-            retriever = HybridRetriever(
-                domain_id=active_domain.domain_id, tenant_id="default"
-            )
-            docs = retriever.retrieve(user_input)
-            docs = rerank(user_input, docs)
-
-            stream_text = ""
-            for chunk in stream_generate(
-                question=user_input,
-                documents=docs,
-                domain_display_name=active_domain.display_name,
-                chat_history=conversation.to_dict_list()[:-1],  # exclude current user turn
-                domain_system_prompt=active_domain.system_prompt_override,
-            ):
-                stream_text += chunk
-                placeholder.markdown(stream_text + "▌")
-            placeholder.markdown(stream_text)
-            full_answer = stream_text
-
-        except Exception as exc:
-            # Fallback: use full CRAG pipeline (non-streaming)
-            from src.crag.graph import run_crag as _run_crag
-
-            result = _run_crag(
+            result = run_crag(
                 question=user_input,
                 domain_id=active_domain.domain_id,
                 tenant_id="default",
@@ -336,72 +382,48 @@ if user_input:
                 domain_system_prompt=active_domain.system_prompt_override,
                 conversation_history=conversation.to_dict_list()[:-1],
             )
-            placeholder.markdown(result.answer)
-            full_answer = result.answer
-            docs = []
 
-        latency_ms = (time.time() - t0) * 1000
+            result.answer = full_answer if full_answer else result.answer
+            result.latency_ms = latency_ms
 
-        # --- Run CRAG for full metadata (grading, citations, etc.) ---
-        from src.crag.graph import run_crag
+            if result.citations:
+                with st.expander("📚 Fonti", expanded=False):
+                    for cit in result.citations:
+                        st.markdown(f"- **{cit.source_file}** — p. {cit.page_number}")
 
-        result = run_crag(
-            question=user_input,
-            domain_id=active_domain.domain_id,
-            tenant_id="default",
-            domain_display_name=active_domain.display_name,
-            domain_system_prompt=active_domain.system_prompt_override,
-            conversation_history=conversation.to_dict_list()[:-1],
+            badges = f'<span class="metric-badge">⏱ {latency_ms:.0f} ms</span>'
+            badges += f'<span class="metric-badge">🔤 {result.tokens_used.total_tokens} token</span>'
+            if result.refused:
+                badges += '<span class="metric-badge" style="color:#AA0000">⛔ Rifiutata</span>'
+            st.markdown(badges, unsafe_allow_html=True)
+
+        conversation.add_assistant_turn(
+            content=result.answer,
+            citations=result.citations,
+            refused=result.refused,
         )
 
-        # Use the streamed text as the answer (more up-to-date) but keep result metadata
-        result.answer = full_answer if full_answer else result.answer
-        result.latency_ms = latency_ms
+        log_interaction(
+            session_id=session_id,
+            question=user_input,
+            result=result,
+            domain=active_domain.domain_id,
+            user_id="anonymous",
+            tenant_id="default",
+        )
 
-        # Citations
-        if result.citations:
-            with st.expander("📚 Fonti", expanded=False):
-                for cit in result.citations:
-                    st.markdown(f"- **{cit.source_file}** — p. {cit.page_number}")
+        st.session_state["total_queries"] += 1
+        st.session_state["total_latency_ms"] += latency_ms
 
-        # Metrics
-        badges = f'<span class="metric-badge">⏱ {latency_ms:.0f} ms</span>'
-        badges += f'<span class="metric-badge">🔤 {result.tokens_used.total_tokens} token</span>'
-        if result.refused:
-            badges += '<span class="metric-badge" style="color:#AA0000">⛔ Rifiutata</span>'
-        st.markdown(badges, unsafe_allow_html=True)
+        st.session_state["messages"].append(
+            {
+                "role": "assistant",
+                "content": result.answer,
+                "citations": [{"source_file": c.source_file, "page_number": c.page_number} for c in result.citations],
+                "refused": result.refused,
+                "latency_ms": latency_ms,
+                "tokens_total": result.tokens_used.total_tokens,
+            }
+        )
 
-    # --- Update conversation buffer (assistant turn) ---
-    conversation.add_assistant_turn(
-        content=result.answer,
-        citations=result.citations,
-        refused=result.refused,
-    )
-
-    # --- Audit log ---
-    log_interaction(
-        session_id=session_id,
-        question=user_input,
-        result=result,
-        domain=active_domain.domain_id,
-        user_id="anonymous",
-        tenant_id="default",
-    )
-
-    # --- Update session stats ---
-    st.session_state["total_queries"] += 1
-    st.session_state["total_latency_ms"] += latency_ms
-
-    # --- Persist message for re-render ---
-    st.session_state["messages"].append(
-        {
-            "role": "assistant",
-            "content": result.answer,
-            "citations": [{"source_file": c.source_file, "page_number": c.page_number} for c in result.citations],
-            "refused": result.refused,
-            "latency_ms": latency_ms,
-            "tokens_total": result.tokens_used.total_tokens,
-        }
-    )
-
-    st.rerun()
+        st.rerun()

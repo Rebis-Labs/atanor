@@ -3,6 +3,7 @@ domains:
     domain_id: criminal_law
     display_name: "Diritto Penale"
     collection_prefix: "atanor_criminal_law"
+    include_jurisprudence: true
     system_prompt_override: |
       You specialize in Italian criminal law, the Codice Penale (R.D. 1398/1930),
       the Codice di Procedura Penale (D.Lgs. 447/1988), special criminal statutes,
@@ -24,6 +25,7 @@ domains:
     domain_id: civil_appellate
     display_name: "Diritto Civile — Secondo Grado"
     collection_prefix: "atanor_civil_appellate"
+    include_jurisprudence: true
     system_prompt_override: |
       You specialize in Italian second-instance civil procedure, appeal law
       (appello and ricorso per cassazione), the Codice di Procedura Civile,
@@ -45,6 +47,7 @@ domains:
     domain_id: admin_tax_law
     display_name: "Diritto Amministrativo e Tributario"
     collection_prefix: "atanor_admin_tax_law"
+    include_jurisprudence: true
     system_prompt_override: |
       You specialize in Italian administrative law, tax law, the Codice del
       Processo Amministrativo (D.Lgs. 104/2010), D.P.R. 600/1973, D.P.R. 633/1972
@@ -68,6 +71,7 @@ domains:
     domain_id: building_regulations
     display_name: "Normativa Edilizia e Urbanistica"
     collection_prefix: "atanor_building_reg"
+    include_jurisprudence: true
     system_prompt_override: |
       You specialize in Italian building regulations, D.P.R. 380/2001 (Testo Unico
       Edilizia), Norme Tecniche per le Costruzioni (NTC), and municipal urban planning

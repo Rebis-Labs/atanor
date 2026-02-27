@@ -1,0 +1,19 @@
+# Additional dependencies for the acquisition pipeline (Module 5.4 + 5.4b)
+# Install alongside the main requirements.txt:
+#   pip install -r requirements.txt -r acquisition/requirements_acq.txt
+
+# Scheduler
+apscheduler>=3.10.0
+
+# Database (crawl metadata, audit trail)
+sqlalchemy>=2.0.0
+
+# HTML parsing (CNEL, SentenzeWeb, Corte Cost.)
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+
+# OCR for scanned PDFs (optional, Module 5.4b Phase 6)
+# Requires Tesseract system package: brew install tesseract tesseract-lang
+# Or for EasyOCR: pip install easyocr (slower, no system deps)
+pytesseract>=0.3.10
+pdf2image>=1.17.0

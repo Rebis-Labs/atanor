@@ -18,6 +18,13 @@ from src.generation.generator import GenerationResult, generate
 from src.retrieval.retriever import HybridRetriever, RetrievalResult
 from src.utils.logger import get_logger
 
+# Use DualCollectionRetriever when acquisition module is available;
+# falls back to HybridRetriever (no jurisprudence) if not installed.
+try:
+    from acquisition.indexer.dual_retriever import DualCollectionRetriever as _Retriever
+except ImportError:
+    _Retriever = HybridRetriever  # type: ignore[misc,assignment]
+
 logger = get_logger(__name__)
 
 _REFUSAL_ANSWER = (
@@ -57,12 +64,22 @@ class CRAGState(dict):
 
 
 def node_retrieve(state: CRAGState) -> CRAGState:
-    """Retrieve documents for the current question."""
-    retriever = HybridRetriever(
+    """Retrieve documents for the current question.
+
+    Uses DualCollectionRetriever (legislation + jurisprudence) when the
+    acquisition module is available, otherwise falls back to HybridRetriever.
+    """
+    retriever = _Retriever(
         domain_id=state.get("domain_id", "labor_law"),
         tenant_id=state.get("tenant_id", "default"),
     )
-    docs = retriever.retrieve(state["question"])
+
+    # Pass sources parameter if DualCollectionRetriever is available
+    retrieve_kwargs: dict = {}
+    if _Retriever is not HybridRetriever:
+        retrieve_kwargs["sources"] = state.get("sources", "both")
+
+    docs = retriever.retrieve(state["question"], **retrieve_kwargs)
     logger.info("node_retrieve", n_docs=len(docs), question=state["question"][:60])
     return {**state, "documents": docs}
 

@@ -1,0 +1,417 @@
+# =============================================================================
+# ATANOR Source Registry — Module 5.4 (Legislation) + Module 5.4b (Jurisprudence)
+#
+# Every source is a known, authoritative, public institutional portal.
+# No scraping of private data. No PII. No user-generated content.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# LEGISLATION SOURCES (Module 5.4)
+# ---------------------------------------------------------------------------
+legislation:
+
+  # --- CRIMINAL LAW ---------------------------------------------------------
+  - source_id: normattiva_codice_penale
+    domain: criminal_law
+    display_name: "Codice Penale (R.D. 1398/1930)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "REGIO DECRETO"
+      numero: 1398
+      anno: 1930
+      data: "1930-10-19"
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+    expected_articles: 734
+
+  - source_id: normattiva_cpp
+    domain: criminal_law
+    display_name: "Codice di Procedura Penale"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA"
+      numero: 447
+      anno: 1988
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_dlgs231
+    domain: criminal_law
+    display_name: "D.Lgs. 231/2001 (Responsabilità enti)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 231
+      anno: 2001
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  - source_id: normattiva_antimafia
+    domain: criminal_law
+    display_name: "D.Lgs. 159/2011 (Codice antimafia)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 159
+      anno: 2011
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  # --- CIVIL APPELLATE ------------------------------------------------------
+  - source_id: normattiva_cpc
+    domain: civil_appellate
+    display_name: "Codice di Procedura Civile"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "REGIO DECRETO"
+      numero: 1443
+      anno: 1940
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_codice_civile
+    domain: civil_appellate
+    display_name: "Codice Civile"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "REGIO DECRETO"
+      numero: 262
+      anno: 1942
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_cartabia_civile
+    domain: civil_appellate
+    display_name: "D.Lgs. 149/2022 (Riforma Cartabia civile)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 149
+      anno: 2022
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  # --- ADMIN / TAX LAW ------------------------------------------------------
+  - source_id: normattiva_cpa
+    domain: admin_tax_law
+    display_name: "Codice del Processo Amministrativo"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 104
+      anno: 2010
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_dpr600
+    domain: admin_tax_law
+    display_name: "D.P.R. 600/1973 (Accertamento)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA"
+      numero: 600
+      anno: 1973
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_dpr633
+    domain: admin_tax_law
+    display_name: "D.P.R. 633/1972 (IVA)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA"
+      numero: 633
+      anno: 1972
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_tuir
+    domain: admin_tax_law
+    display_name: "D.P.R. 917/1986 (TUIR)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA"
+      numero: 917
+      anno: 1986
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_processo_tributario
+    domain: admin_tax_law
+    display_name: "D.Lgs. 546/1992 (Processo tributario)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 546
+      anno: 1992
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  - source_id: normattiva_statuto_contribuente
+    domain: admin_tax_law
+    display_name: "L. 212/2000 (Statuto del contribuente)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "LEGGE"
+      numero: 212
+      anno: 2000
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  # --- BUILDING REGULATIONS ------------------------------------------------
+  - source_id: normattiva_tue
+    domain: building_regulations
+    display_name: "D.P.R. 380/2001 (Testo Unico Edilizia)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO DEL PRESIDENTE DELLA REPUBBLICA"
+      numero: 380
+      anno: 2001
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_nuovo_codice_appalti
+    domain: building_regulations
+    display_name: "D.Lgs. 36/2023 (Nuovo Codice Contratti Pubblici)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 36
+      anno: 2023
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: mit_ntc2018
+    domain: building_regulations
+    display_name: "NTC 2018 (Norme Tecniche Costruzioni)"
+    crawler: mit_portal
+    crawler_params:
+      url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-17-del-14012008"
+      type: pdf_download
+    schedule: monthly
+    priority: 2
+
+  # --- LABOR LAW -----------------------------------------------------------
+  - source_id: normattiva_statuto_lavoratori
+    domain: labor_law
+    display_name: "Statuto dei Lavoratori (L. 300/1970)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "LEGGE"
+      numero: 300
+      anno: 1970
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_dlgs66
+    domain: labor_law
+    display_name: "D.Lgs. 66/2003 (Orario di lavoro)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 66
+      anno: 2003
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_dlgs81_2008
+    domain: labor_law
+    display_name: "D.Lgs. 81/2008 (Sicurezza sul lavoro)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 81
+      anno: 2008
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 1
+
+  - source_id: normattiva_jobs_act_tutele
+    domain: labor_law
+    display_name: "D.Lgs. 23/2015 (Contratto a tutele crescenti)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 23
+      anno: 2015
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  - source_id: normattiva_jobs_act_contratti
+    domain: labor_law
+    display_name: "D.Lgs. 81/2015 (Contratti di lavoro)"
+    crawler: normattiva
+    crawler_params:
+      tipo_atto: "DECRETO LEGISLATIVO"
+      numero: 81
+      anno: 2015
+      formato_export: "txt"
+      multivigenza: true
+    schedule: weekly
+    priority: 2
+
+  # --- CNEL CCNL -----------------------------------------------------------
+  - source_id: cnel_ccnl_commercio
+    domain: labor_law
+    display_name: "CCNL Commercio (Confcommercio)"
+    crawler: cnel
+    crawler_params:
+      sector_code: "H011"
+      contract_name: "CCNL Commercio"
+    schedule: monthly
+    priority: 1
+
+  - source_id: cnel_ccnl_metalmeccanica
+    domain: labor_law
+    display_name: "CCNL Metalmeccanica (Federmeccanica)"
+    crawler: cnel
+    crawler_params:
+      sector_code: "C011"
+      contract_name: "CCNL Metalmeccanica"
+    schedule: monthly
+    priority: 1
+
+  - source_id: cnel_ccnl_turismo
+    domain: labor_law
+    display_name: "CCNL Turismo (Federturismo)"
+    crawler: cnel
+    crawler_params:
+      sector_code: "I011"
+      contract_name: "CCNL Turismo"
+    schedule: monthly
+    priority: 2
+
+  - source_id: cnel_ccnl_edilizia
+    domain: labor_law
+    display_name: "CCNL Edilizia Industria (ANCE)"
+    crawler: cnel
+    crawler_params:
+      sector_code: "F012"
+      contract_name: "CCNL Edilizia"
+    schedule: monthly
+    priority: 2
+
+  - source_id: cnel_ccnl_pubblici_esercizi
+    domain: labor_law
+    display_name: "CCNL Pubblici Esercizi"
+    crawler: cnel
+    crawler_params:
+      sector_code: "H051"
+      contract_name: "CCNL Pubblici Esercizi"
+    schedule: monthly
+    priority: 2
+
+# ---------------------------------------------------------------------------
+# JURISPRUDENCE SOURCES (Module 5.4b)
+# ---------------------------------------------------------------------------
+jurisprudence:
+
+  # --- P0: OpenGA (open data, structured CSV) --------------------------------
+  - source_id: openga_cds_sentenze
+    domains:
+      - admin_tax_law
+    display_name: "Consiglio di Stato — Sentenze"
+    crawler: openga
+    crawler_params:
+      resource_format: csv
+    base_url: "https://openga.giustizia-amministrativa.it/dataset/cds-sentenze"
+    schedule: weekly
+    priority: 0
+    license: "CC BY 4.0"
+    source_type: jurisprudence
+
+  - source_id: openga_tar_lazio
+    domains:
+      - admin_tax_law
+    display_name: "TAR Lazio — Sentenze"
+    crawler: openga
+    crawler_params:
+      resource_format: csv
+    base_url: "https://openga.giustizia-amministrativa.it/dataset/tar-lazio-roma-sentenze"
+    schedule: weekly
+    priority: 0
+    license: "CC BY 4.0"
+    source_type: jurisprudence
+
+  - source_id: openga_tar_puglia
+    domains:
+      - admin_tax_law
+      - building_regulations
+    display_name: "TAR Puglia (Bari) — Sentenze"
+    crawler: openga
+    crawler_params:
+      resource_format: csv
+    base_url: "https://openga.giustizia-amministrativa.it/dataset/tar-puglia-bari-sentenze"
+    schedule: weekly
+    priority: 0
+    license: "CC BY 4.0"
+    source_type: jurisprudence
+
+  # --- P1: Corte Costituzionale (public, has official massime) ---------------
+  - source_id: corte_costituzionale
+    domains:
+      - criminal_law
+      - civil_appellate
+      - admin_tax_law
+    display_name: "Corte Costituzionale"
+    crawler: corte_cost
+    crawler_params:
+      rate_limit_seconds: 2
+      has_official_massime: true
+    base_url: "https://www.cortecostituzionale.it"
+    schedule: monthly
+    priority: 1
+    source_type: jurisprudence
+
+  # --- P1: SentenzeWeb (Cassazione civil, verify robots.txt first) ----------
+  - source_id: cassazione_civile
+    domains:
+      - civil_appellate
+      - labor_law
+    display_name: "Cassazione Civile — SentenzeWeb"
+    crawler: sentenzeweb
+    crawler_params:
+      rate_limit_seconds: 3
+      respect_robots_txt: true
+    base_url: "https://www.italgiure.giustizia.it/sncass/"
+    schedule: weekly
+    priority: 1
+    source_type: jurisprudence
+    notes: "Verify automated access is permitted before enabling"
